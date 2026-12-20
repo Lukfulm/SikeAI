@@ -25,8 +25,7 @@
       color: #ffffff;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       position: relative;
-      overflow-x: hidden;
-      overflow-y: hidden;
+      overflow: hidden;
       transition: background-color 0.4s ease;
       -webkit-tap-highlight-color: transparent;
     }
@@ -68,8 +67,8 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 58px;
-      z-index: 1;
+      padding-bottom: 72px;
+      z-index: 10;
       pointer-events: none;
     }
 
@@ -90,12 +89,13 @@
     .avatar-img {
       position: relative;
       z-index: 2;
-      height: 76dvh;
-      max-height: 76dvh;
+      height: 72dvh;
+      max-height: 72dvh;
       width: auto;
-      max-width: 96vw;
+      max-width: 94vw;
       object-fit: contain;
       object-position: bottom center;
+      clip-path: inset(2% 4% 2% 4% round 24px);
       user-select: none;
       -webkit-user-drag: none;
       pointer-events: none;
@@ -132,7 +132,7 @@
       gap: 8px;
       justify-content: center;
       padding: 0 12px;
-      z-index: 30;
+      z-index: 40;
       pointer-events: auto;
     }
 
@@ -144,7 +144,7 @@
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      background: rgba(20, 22, 38, 0.72);
+      background: rgba(20, 22, 38, 0.75);
       backdrop-filter: blur(6px);
       color: #ffffff;
       transition: transform 0.12s ease, background 0.2s ease;
@@ -221,7 +221,7 @@
     document.getElementById("btnListen").addEventListener("click", () => setState("listening"));
     document.getElementById("btnSpeak").addEventListener("click", () => setState("speaking"));
     document.getElementById("btnTestSpeak").addEventListener("click", () => {
-      speakText("Ciao! Ora i pulsanti funzionano e il corpo non viene tagliato.");
+      speakText("Ciao! Ora i pulsanti funzionano e il bordo esterno è nascosto.");
     });
   </script>
 </body>
