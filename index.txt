@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assistente Avatar</title>
+  <style>
+    :root {
+      --bg-color: #8f9ef2;
+      --glow-color: rgba(255, 255, 255, 0.25);
+      --pulse-speed: 3.2s;
+      --bob-height: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg-color);
+      color: #ffffff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 16px;
+      overflow: hidden;
+      transition: background-color 0.4s ease;
+    }
+
+    /* Stato: In ascolto */
+    body.state-listening {
+      --bg-color: #6f85e8;
+      --glow-color: rgba(164, 243, 224, 0.75);
+      --pulse-speed: 1.1s;
+      --bob-height: 9px;
+    }
+
+    /* Stato: Sta parlando */
+    body.state-speaking {
+      --bg-color: #7c7be6;
+      --glow-color: rgba(255, 214, 240, 0.85);
+      --pulse-speed: 0.55s;
+      --bob-height: 12px;
+    }
+
+    .status-badge {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(20, 22, 38, 0.35);
+      backdrop-filter: blur(6px);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+    }
+
+    /* Alone morbido dietro il personaggio, senza alterare l'immagine */
+    .aura {
+      position: absolute;
+      width: min(72vw, 320px);
+      height: min(72vw, 320px);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
+      filter: blur(14px);
+      transform: scale(0.95);
+      transition: background 0.4s ease;
+      animation: auraPulse var(--pulse-speed) ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* L'immagine originale non viene ritagliata, tinta o deformata */
+    .avatar-img {
+      position: relative;
+      z-index: 2;
+      max-height: 62dvh;
+      max-width: 88vw;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      animation: gentleFloat var(--pulse-speed) ease-in-out infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(calc(var(--bob-height) * -1));
+      }
+    }
+
+    @keyframes auraPulse {
+      0%, 100% {
+        transform: scale(0.92);
+        opacity: 0.65;
+      }
+      50% {
+        transform: scale(1.12);
+        opacity: 1;
+      }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(20, 22, 38, 0.45);
+      color: #ffffff;
+      transition: transform 0.12s ease, background 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.primary {
+      background: rgba(255, 255, 255, 0.92);
+      color: #1c1f36;
+    }
+  </style>
+</head>
+<body class="state-idle">
+  <div class="status-badge" id="statusLabel">In attesa</div>
+
+  <main class="stage">
+    <div class="aura"></div>
+    <img id="avatarImage" class="avatar-img" src="personaggio.png" alt="Personaggio" />
+  </main>
+
+  <div class="controls">
+    <button class="primary" id="btnTestSpeak">Prova voce</button>
+    <button id="btnIdle">In attesa</button>
+    <button id="btnListen">Ascolta</button>
+    <button id="btnSpeak">Parla</button>
+  </div>
+
+  <script>
+    const IMAGE_SRC = "personaggio.png";
+    const avatarImage = document.getElementById("avatarImage");
+    const statusLabel = document.getElementById("statusLabel");
+    avatarImage.src = IMAGE_SRC;
+
+    function setState(state) {
+      document.body.classList.remove("state-idle", "state-listening", "state-speaking");
+      document.body.classList.add(`state-${state}`);
+
+      if (state === "listening") {
+        statusLabel.textContent = "In ascolto...";
+      } else if (state === "speaking") {
+        statusLabel.textContent = "Sta parlando...";
+      } else {
+        statusLabel.textContent = "In attesa";
+      }
+    }
+
+    // Collega questo metodo quando arriva la risposta testuale dell'AI
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        setState("speaking");
+        setTimeout(() => setState("idle"), 2500);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "it-IT";
+
+      utterance.onstart = () => setState("speaking");
+      utterance.onend = () => setState("idle");
+      utterance.onerror = () => setState("idle");
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    document.getElementById("btnIdle").addEventListener("click", () => setState("idle"));
+    document.getElementById("btnListen").addEventListener("click", () => setState("listening"));
+    document.getElementById("btnSpeak").addEventListener("click", () => setState("speaking"));
+    document.getElementById("btnTestSpeak").addEventListener("click", () => {
+      speakText("Ciao! Sono pronto, la mia immagine è rimasta intatta.");
+    });
+  </script>
+</body>
+</html>
