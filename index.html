@@ -9,8 +9,8 @@
       --bg-color: #8f9ef2;
       --glow-color: rgba(255, 255, 255, 0.32);
       --pulse-speed: 3.2s;
-      --base-y: 8%;
-      --scale-amt: 1.12;
+      --base-y: -12%;
+      --scale-amt: 1.32;
     }
 
     * {
@@ -35,14 +35,14 @@
       --bg-color: #6f85e8;
       --glow-color: rgba(164, 243, 224, 0.85);
       --pulse-speed: 1.05s;
-      --scale-amt: 1.15;
+      --scale-amt: 1.36;
     }
 
     body.state-speaking {
       --bg-color: #7c7be6;
       --glow-color: rgba(255, 214, 240, 0.92);
       --pulse-speed: 0.5s;
-      --scale-amt: 1.18;
+      --scale-amt: 1.4;
     }
 
     .status-badge {
@@ -65,9 +65,9 @@
     .stage {
       position: fixed;
       inset: 0;
-      padding: 64px 12px 76px;
+      padding: 60px 12px 78px;
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
       z-index: 10;
       pointer-events: none;
@@ -75,9 +75,9 @@
 
     .aura {
       position: absolute;
-      bottom: 26dvh;
+      top: 42%;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate(-50%, -50%);
       width: min(92vw, 440px);
       height: min(92vw, 440px);
       border-radius: 50%;
@@ -92,17 +92,16 @@
     .avatar-img {
       position: relative;
       z-index: 2;
-      max-height: 74dvh;
+      max-height: 68dvh;
       max-width: 92vw;
       width: auto;
       height: auto;
       object-fit: contain;
-      object-position: bottom center;
       clip-path: inset(2% 4% 2% 4% round 28px);
       user-select: none;
       -webkit-user-drag: none;
       pointer-events: none;
-      transform-origin: bottom center;
+      transform-origin: center center;
       animation: closeFloat var(--pulse-speed) ease-in-out infinite;
     }
 
@@ -111,17 +110,17 @@
         transform: translateY(var(--base-y)) scale(var(--scale-amt));
       }
       50% {
-        transform: translateY(calc(var(--base-y) - 2%)) scale(var(--scale-amt));
+        transform: translateY(calc(var(--base-y) - 2.5%)) scale(var(--scale-amt));
       }
     }
 
     @keyframes auraPulse {
       0%, 100% {
-        transform: translateX(-50%) scale(0.92);
+        transform: translate(-50%, -50%) scale(0.92);
         opacity: 0.65;
       }
       50% {
-        transform: translateX(-50%) scale(1.14);
+        transform: translate(-50%, -50%) scale(1.14);
         opacity: 1;
       }
     }
@@ -225,7 +224,7 @@
     document.getElementById("btnListen").addEventListener("click", () => setState("listening"));
     document.getElementById("btnSpeak").addEventListener("click", () => setState("speaking"));
     document.getElementById("btnTestSpeak").addEventListener("click", () => {
-      speakText("Ciao! Ora si vede anche la parte bassa senza tagli.");
+      speakText("Ciao! Ora sono più vicino ma non taglio la parte sotto.");
     });
   </script>
 </body>
