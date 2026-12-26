@@ -240,9 +240,6 @@
 
     <div class="controls">
       <button type="button" id="btnTestSpeak">Prova voce</button>
-      <button type="button" id="btnIdle">In attesa</button>
-      <button type="button" id="btnListen">Ascolta</button>
-      <button type="button" id="btnSpeak">Parla</button>
     </div>
   </div>
 
@@ -348,21 +345,8 @@
       handleUserMessage(text);
     });
 
-    document.getElementById("btnIdle").addEventListener("click", () => {
-      setState("idle");
-      hideSubtitle(300);
-    });
-    document.getElementById("btnListen").addEventListener("click", () => setState("listening"));
-    document.getElementById("btnSpeak").addEventListener("click", () => {
-      setState("speaking");
-      if (!subtitleBox.textContent) {
-        showSubtitle("Sto parlando...");
-      } else {
-        showSubtitle(subtitleBox.textContent);
-      }
-    });
     document.getElementById("btnTestSpeak").addEventListener("click", () => {
-      speakText("Ciao! Ora vedi anche i sottotitoli mentre parlo.");
+      speakText("Ciao! Ora l'interfaccia è più pulita e hai i sottotitoli.");
     });
   </script>
 </body>
