@@ -65,7 +65,7 @@
     .stage {
       position: fixed;
       inset: 0;
-      padding: 60px 12px 78px;
+      padding: 60px 12px 126px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -92,7 +92,7 @@
     .avatar-img {
       position: relative;
       z-index: 2;
-      max-height: 100dvh;
+      max-height: 68dvh;
       max-width: 92vw;
       width: auto;
       height: auto;
@@ -125,25 +125,55 @@
       }
     }
 
-    .controls {
+    .bottom-panel {
       position: fixed;
-      bottom: 16px;
+      bottom: 14px;
       left: 0;
       right: 0;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
-      justify-content: center;
       padding: 0 12px;
       z-index: 50;
       pointer-events: auto;
     }
 
-    button {
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .chat-input {
+      flex: 1;
       border: none;
       border-radius: 12px;
       padding: 11px 14px;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      background: rgba(20, 22, 38, 0.78);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .chat-input::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
@@ -171,22 +201,42 @@
     <img id="avatarImage" class="avatar-img" src="personaggio.png" alt="Personaggio" />
   </main>
 
-  <div class="controls">
-    <button type="button" class="primary" id="btnTestSpeak">Prova voce</button>
-    <button type="button" id="btnIdle">In attesa</button>
-    <button type="button" id="btnListen">Ascolta</button>
-    <button type="button" id="btnSpeak">Parla</button>
+  <div class="bottom-panel">
+    <form class="chat-form" id="chatForm">
+      <input
+        type="text"
+        class="chat-input"
+        id="userInput"
+        placeholder="Scrivi qualcosa all'assistente..."
+        autocomplete="off"
+      />
+      <button type="submit" class="primary" id="btnSend">Invia</button>
+    </form>
+
+    <div class="controls">
+      <button type="button" id="btnTestSpeak">Prova voce</button>
+      <button type="button" id="btnIdle">In attesa</button>
+      <button type="button" id="btnListen">Ascolta</button>
+      <button type="button" id="btnSpeak">Parla</button>
+    </div>
   </div>
 
   <script>
     const IMAGE_SRC = "personaggio.png";
     const avatarImage = document.getElementById("avatarImage");
     const statusLabel = document.getElementById("statusLabel");
+    const chatForm = document.getElementById("chatForm");
+    const userInput = document.getElementById("userInput");
     avatarImage.src = IMAGE_SRC;
 
-    function setState(state) {
+    function setState(state, customText) {
       document.body.classList.remove("state-idle", "state-listening", "state-speaking");
       document.body.classList.add("state-" + state);
+
+      if (customText) {
+        statusLabel.textContent = customText;
+        return;
+      }
 
       if (state === "listening") {
         statusLabel.textContent = "In ascolto...";
@@ -220,11 +270,32 @@
       }
     }
 
+    // Qui in futuro collegheremo la vera chiamata API all'AI
+    async function getAIReply(message) {
+      return "Ho ricevuto il tuo messaggio: " + message;
+    }
+
+    async function handleUserMessage(message) {
+      const clean = message.trim();
+      if (!clean) return;
+
+      setState("idle", "Ci penso...");
+      const reply = await getAIReply(clean);
+      speakText(reply);
+    }
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = userInput.value;
+      userInput.value = "";
+      handleUserMessage(text);
+    });
+
     document.getElementById("btnIdle").addEventListener("click", () => setState("idle"));
     document.getElementById("btnListen").addEventListener("click", () => setState("listening"));
     document.getElementById("btnSpeak").addEventListener("click", () => setState("speaking"));
     document.getElementById("btnTestSpeak").addEventListener("click", () => {
-      speakText("Ciao! Ora sono più vicino ma non taglio la parte sotto.");
+      speakText("Ciao! Puoi scrivermi qui sotto e ti rispondo a voce.");
     });
   </script>
 </body>
