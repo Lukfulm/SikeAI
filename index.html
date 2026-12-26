@@ -65,7 +65,7 @@
     .stage {
       position: fixed;
       inset: 0;
-      padding: 60px 12px 126px;
+      padding: 60px 12px 175px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -138,6 +138,29 @@
       pointer-events: auto;
     }
 
+    .subtitle-box {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(16, 18, 32, 0.82);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      pointer-events: none;
+    }
+
+    .subtitle-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .chat-form {
       display: flex;
       gap: 8px;
@@ -202,6 +225,8 @@
   </main>
 
   <div class="bottom-panel">
+    <div class="subtitle-box" id="subtitleBox" aria-live="polite"></div>
+
     <form class="chat-form" id="chatForm">
       <input
         type="text"
@@ -225,9 +250,25 @@
     const IMAGE_SRC = "personaggio.png";
     const avatarImage = document.getElementById("avatarImage");
     const statusLabel = document.getElementById("statusLabel");
+    const subtitleBox = document.getElementById("subtitleBox");
     const chatForm = document.getElementById("chatForm");
     const userInput = document.getElementById("userInput");
     avatarImage.src = IMAGE_SRC;
+
+    let hideSubtitleTimer = null;
+
+    function showSubtitle(text) {
+      clearTimeout(hideSubtitleTimer);
+      subtitleBox.textContent = text;
+      subtitleBox.classList.add("visible");
+    }
+
+    function hideSubtitle(delayMs = 900) {
+      clearTimeout(hideSubtitleTimer);
+      hideSubtitleTimer = setTimeout(() => {
+        subtitleBox.classList.remove("visible");
+      }, delayMs);
+    }
 
     function setState(state, customText) {
       document.body.classList.remove("state-idle", "state-listening", "state-speaking");
@@ -249,9 +290,13 @@
 
     function speakText(text) {
       setState("speaking");
+      showSubtitle(text);
 
       if (!("speechSynthesis" in window)) {
-        setTimeout(() => setState("idle"), 2500);
+        setTimeout(() => {
+          setState("idle");
+          hideSubtitle(400);
+        }, 2500);
         return;
       }
 
@@ -260,13 +305,25 @@
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = "it-IT";
 
-        utterance.onstart = () => setState("speaking");
-        utterance.onend = () => setState("idle");
-        utterance.onerror = () => setState("idle");
+        utterance.onstart = () => {
+          setState("speaking");
+          showSubtitle(text);
+        };
+        utterance.onend = () => {
+          setState("idle");
+          hideSubtitle(1000);
+        };
+        utterance.onerror = () => {
+          setState("idle");
+          hideSubtitle(600);
+        };
 
         window.speechSynthesis.speak(utterance);
       } catch (e) {
-        setTimeout(() => setState("idle"), 2500);
+        setTimeout(() => {
+          setState("idle");
+          hideSubtitle(400);
+        }, 2500);
       }
     }
 
@@ -291,11 +348,21 @@
       handleUserMessage(text);
     });
 
-    document.getElementById("btnIdle").addEventListener("click", () => setState("idle"));
+    document.getElementById("btnIdle").addEventListener("click", () => {
+      setState("idle");
+      hideSubtitle(300);
+    });
     document.getElementById("btnListen").addEventListener("click", () => setState("listening"));
-    document.getElementById("btnSpeak").addEventListener("click", () => setState("speaking"));
+    document.getElementById("btnSpeak").addEventListener("click", () => {
+      setState("speaking");
+      if (!subtitleBox.textContent) {
+        showSubtitle("Sto parlando...");
+      } else {
+        showSubtitle(subtitleBox.textContent);
+      }
+    });
     document.getElementById("btnTestSpeak").addEventListener("click", () => {
-      speakText("Ciao! Puoi scrivermi qui sotto e ti rispondo a voce.");
+      speakText("Ciao! Ora vedi anche i sottotitoli mentre parlo.");
     });
   </script>
 </body>
